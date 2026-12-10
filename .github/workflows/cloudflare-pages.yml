@@ -2,9 +2,9 @@ name: Deploy to Cloudflare Pages
 
 on:
   push:
-    branches: [main]
+    branches: [init-project]
   pull_request:
-    branches: [main]
+    branches: [init-project]
 
 jobs:
   build-and-deploy:
@@ -42,6 +42,6 @@ jobs:
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           projectName: frete-renovar
           directory: dist
-          branch: ${{ github.ref == 'refs/heads/main' && 'production' || 'preview' }}
+          branch: ${{ github.ref == 'refs/heads/init-project' && 'production' || 'preview' }}
           gitHubToken: ${{ secrets.GITHUB_TOKEN }}
           wranglerVersion: '3'
