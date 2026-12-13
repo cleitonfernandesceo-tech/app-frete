@@ -19,6 +19,13 @@ interface Carrier {
   selected: boolean
 }
 
+interface TrackingEvent {
+  data: string
+  hora: string
+  status: string
+  local: string
+}
+
 function App() {
   const [cepOrigem, setCepOrigem] = useState('')
   const [cepDestino, setCepDestino] = useState('')
@@ -31,6 +38,11 @@ function App() {
   ])
   const [calculando, setCalculando] = useState(false)
   const [erro, setErro] = useState('')
+  const [mostrarRastreio, setMostrarRastreio] = useState(false)
+  const [codigoRastreio, setCodigoRastreio] = useState('')
+  const [eventosRastreio, setEventosRastreio] = useState<TrackingEvent[]>([])
+  const [rastreando, setRastreando] = useState(false)
+  const [erroRastreio, setErroRastreio] = useState('')
 
   const limparCEP = (cep: string) => cep.replace(/\D/g, '')
 
@@ -87,7 +99,6 @@ function App() {
     setCalculando(true)
     setErro('')
 
-    // Simulação de cálculo - em produção seria integração real
     await new Promise(r => setTimeout(r, 1500))
 
     const basePreco = Math.floor(Math.random() * 30) + 15
@@ -106,6 +117,44 @@ function App() {
   }
 
   const podeCalcular = cepOrigemValido && cepDestinoValido && !calculando
+
+  const buscarRastreio = async () => {
+    const codigo = codigoRastreio.trim().toUpperCase()
+    if (!codigo) {
+      setErroRastreio('Digite um código de rastreio')
+      return
+    }
+    if (codigo.length < 10) {
+      setErroRastreio('Código de rastreio inválido (mínimo 10 caracteres)')
+      return
+    }
+
+    setRastreando(true)
+    setErroRastreio('')
+    setEventosRastreio([])
+
+    await new Promise(r => setTimeout(r, 1000))
+
+    // Mock tracking events - em produção seria integração com APIs das transportadoras
+    const eventosMock: TrackingEvent[] = [
+      { data: '2026-12-13', hora: '08:30', status: 'Objeto postado', local: cepOrigemValido?.localidade || 'Origem' },
+      { data: '2026-12-13', hora: '14:15', status: 'Chegou à unidade de triagem', local: 'Centro de Distribuição' },
+      { data: '2026-12-13', hora: '18:45', status: 'Saiu para entrega', local: cepDestinoValido?.localidade || 'Destino' },
+      { data: '2026-12-13', hora: '19:20', status: 'Entregue ao destinatário', local: cepDestinoValido?.bairro || 'Bairro de destino' },
+    ]
+
+    setEventosRastreio(eventosMock)
+    setRastreando(false)
+  }
+
+  const alternarRastreio = () => {
+    setMostrarRastreio(!mostrarRastreio)
+    if (!mostrarRastreio) {
+      setCodigoRastreio('')
+      setEventosRastreio([])
+      setErroRastreio('')
+    }
+  }
 
   return (
     <div className="app">
@@ -196,6 +245,57 @@ function App() {
                 </article>
               ))}
             </div>
+          </section>
+        )}
+
+        <section className="rastreio-toggle">
+          <button className="btn-rastreio" onClick={alternarRastreio}>
+            {mostrarRastreio ? '📦 Ocultar Rastreio' : '📦 Rastrear Encomenda'}
+          </button>
+        </section>
+
+        {mostrarRastreio && (
+          <section className="rastreio-section">
+            <h2>Rastreamento de Encomenda</h2>
+            <div className="rastreio-input-group">
+              <label htmlFor="codigo-rastreio">Código de Rastreio</label>
+              <div className="rastreio-input-wrapper">
+                <input
+                  id="codigo-rastreio"
+                  type="text"
+                  placeholder="Ex: BR123456789BR"
+                  value={codigoRastreio}
+                  onChange={e => setCodigoRastreio(e.target.value)}
+                  maxLength={30}
+                />
+                <button
+                  className="btn-rastrear"
+                  onClick={buscarRastreio}
+                  disabled={rastreando || !codigoRastreio.trim()}
+                >
+                  {rastreando ? 'Buscando...' : 'Rastrear'}
+                </button>
+              </div>
+            </div>
+
+            {erroRastreio && <p className="erro-rastreio">{erroRastreio}</p>}
+
+            {eventosRastreio.length > 0 && (
+              <div className="rastreio-timeline">
+                {eventosRastreio.map((evento, index) => (
+                  <article key={index} className={`rastreio-event ${index === eventosRastreio.length - 1 ? 'ultimo' : ''}`}>
+                    <div className="rastreio-event-marker">
+                      {index === eventosRastreio.length - 1 ? '✓' : '●'}
+                    </div>
+                    <div className="rastreio-event-content">
+                      <div className="rastreio-event-status">{evento.status}</div>
+                      <div className="rastreio-event-local">{evento.local}</div>
+                      <div className="rastreio-event-datetime">{evento.data} às {evento.hora}</div>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            )}
           </section>
         )}
 
