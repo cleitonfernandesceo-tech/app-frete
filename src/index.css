@@ -109,3 +109,8 @@ code {
   padding: 4px 8px;
   background: var(--code-bg);
 }
+
+/* Visual cinema: fundo verde-petroleo sempre (sem depender do tema do sistema) */
+:root, body { background: #04181a; color: #f2f1ea; color-scheme: dark; }
+#root { border-inline: 0; text-align: left; }
+h1, h2 { color: #f2f1ea; font-family: 'Oswald', 'Arial Narrow', sans-serif; }
