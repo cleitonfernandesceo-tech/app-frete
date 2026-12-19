@@ -62,7 +62,7 @@ body {
   letter-spacing: 1px;
   font-size: 24px;
   font-weight: 700;
-  background: linear-gradient(135deg, #fff 0%, #e94560 100%);
+  background: linear-gradient(135deg, #fff 0%, #ff5a1f 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -373,4 +373,9 @@ body {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .cep-swap:hover, .carrier-card:hover, .btn-calcular:hover:not(:disabled) { transform: none; }
+}
+
+@media (max-width: 480px) {
+  .cep-swap { width: 44px; align-self: center; transform: none; }
+  .cep-swap:hover { transform: none; }
 }
