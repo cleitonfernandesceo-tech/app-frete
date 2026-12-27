@@ -1,23 +1,6 @@
 import { useState } from 'react'
 import './App.css'
-
-interface CEPData {
-  cep: string
-  logradouro: string
-  bairro: string
-  localidade: string
-  uf: string
-  erro?: boolean
-}
-
-interface Carrier {
-  id: string
-  nome: string
-  icone: string
-  prazo: string
-  preco: number
-  selected: boolean
-}
+import { cotarFrete, consultarCep, type CotacaoFrete, type CepInfo } from './services/frete'
 
 interface TrackingEvent {
   data: string
@@ -29,13 +12,9 @@ interface TrackingEvent {
 function App() {
   const [cepOrigem, setCepOrigem] = useState('')
   const [cepDestino, setCepDestino] = useState('')
-  const [cepOrigemValido, setCepOrigemValido] = useState<CEPData | null>(null)
-  const [cepDestinoValido, setCepDestinoValido] = useState<CEPData | null>(null)
-  const [carriers, setCarriers] = useState<Carrier[]>([
-    { id: 'correios', nome: 'Correios', icone: '📮', prazo: '3-5 dias úteis', preco: 0, selected: false },
-    { id: 'jadlog', nome: 'Jadlog', icone: '📦', prazo: '2-4 dias úteis', preco: 0, selected: false },
-    { id: 'sequoia', nome: 'Sequoia', icone: '🚚', prazo: '1-3 dias úteis', preco: 0, selected: false },
-  ])
+  const [cepOrigemValido, setCepOrigemValido] = useState<CepInfo | null>(null)
+  const [cepDestinoValido, setCepDestinoValido] = useState<CepInfo | null>(null)
+  const [cotacao, setCotacao] = useState<CotacaoFrete | null>(null)
   const [calculando, setCalculando] = useState(false)
   const [erro, setErro] = useState('')
   const [mostrarRastreio, setMostrarRastreio] = useState(false)
@@ -51,8 +30,7 @@ function App() {
     if (cepLimpo.length !== 8) return
 
     try {
-      const resp = await fetch(`https://viacep.com.br/ws/${cepLimpo}/json/`)
-      const data: CEPData = await resp.json()
+      const data = await consultarCep(cepLimpo)
       if (data.erro) {
         setErro(`CEP ${tipo === 'origem' ? 'de origem' : 'de destino'} não encontrado`)
         if (tipo === 'origem') setCepOrigemValido(null)
@@ -98,22 +76,23 @@ function App() {
 
     setCalculando(true)
     setErro('')
+    setCotacao(null)
 
-    await new Promise(r => setTimeout(r, 1500))
+    try {
+      const resultado = await cotarFrete(cepOrigemValido.cep, cepDestinoValido.cep)
 
-    const basePreco = Math.floor(Math.random() * 30) + 15
-    const novosCarriers = carriers.map(c => ({
-      ...c,
-      preco: basePreco + Math.floor(Math.random() * 20),
-      selected: false
-    }))
+      if (!resultado.ok || resultado.opcoes.length === 0) {
+        setErro('Não há tabela de frete disponível para estes CEPs no momento. A equipe da Renovar combina o valor com você.')
+        setCalculando(false)
+        return
+      }
 
-    setCarriers(novosCarriers)
+      setCotacao(resultado)
+    } catch {
+      setErro('Não foi possível consultar o frete. Tente novamente.')
+    }
+
     setCalculando(false)
-  }
-
-  const selecionarCarrier = (id: string) => {
-    setCarriers(carriers.map(c => ({ ...c, selected: c.id === id })))
   }
 
   const podeCalcular = cepOrigemValido && cepDestinoValido && !calculando
@@ -225,23 +204,19 @@ function App() {
           </button>
         </section>
 
-        {carriers.some(c => c.preco > 0) && (
+        {cotacao && cotacao.opcoes.length > 0 && (
           <section className="resultados-section">
             <h2>Opções de Entrega</h2>
             <div className="carriers-grid">
-              {carriers.filter(c => c.preco > 0).map(carrier => (
-                <article
-                  key={carrier.id}
-                  className={`carrier-card ${carrier.selected ? 'selected' : ''}`}
-                  onClick={() => selecionarCarrier(carrier.id)}
-                >
+              {cotacao.opcoes.map(opcao => (
+                <article key={opcao.id} className="carrier-card">
                   <div className="carrier-header">
-                    <span className="carrier-icone">{carrier.icone}</span>
-                    <h3>{carrier.nome}</h3>
+                    <span className="carrier-icone">📮</span>
+                    <h3>{opcao.nome}</h3>
+                    <span className="carrier-fonte">{opcao.fonte}</span>
                   </div>
-                  <div className="carrier-prazo">{carrier.prazo}</div>
-                  <div className="carrier-preco">R$ {carrier.preco.toFixed(2).replace('.', ',')}</div>
-                  {carrier.selected && <div className="carrier-check">✓ Selecionado</div>}
+                  <div className="carrier-prazo">{opcao.prazo}</div>
+                  <div className="carrier-preco">R$ {opcao.preco.toFixed(2).replace('.', ',')}</div>
                 </article>
               ))}
             </div>
