@@ -147,7 +147,7 @@ body {
   position: absolute;
   right: 14px;
   font-size: 16px;
-  pointer-events: none;
+  pointer-events: none.
 }
 
 .cep-status.ok {
@@ -177,7 +177,7 @@ body {
   color: var(--cor-texto-muted);
   cursor: pointer;
   transition: var(--transicao);
-  flex-shrink: 0;
+  flex-shrink: 0.
 }
 
 .cep-swap:hover {
@@ -210,7 +210,7 @@ body {
   cursor: pointer;
   transition: var(--transicao);
   text-transform: uppercase;
-  letter-spacing: 0.5px;
+  letter-spacing: 0.5px.
 }
 
 .btn-calcular:hover:not(:disabled) {
@@ -320,6 +320,203 @@ body {
   100% { transform: scale(1); opacity: 1; }
 }
 
+/* Rastreio Styles */
+.rastreio-toggle {
+  margin-top: 16px;
+  text-align: center;
+}
+
+.btn-rastreio {
+  padding: 12px 24px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--cor-destaque);
+  background: transparent;
+  border: 2px solid var(--cor-destaque);
+  border-radius: var(--raio-pequeno);
+  cursor: pointer;
+  transition: var(--transicao);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.btn-rastreio:hover {
+  background: var(--cor-destaque);
+  color: #fff;
+}
+
+.rastreio-section {
+  margin-top: 24px;
+  background: var(--cor-card);
+  border-radius: var(--raio);
+  padding: 24px;
+  box-shadow: var(--sombra);
+  border: 1px solid var(--cor-borda);
+  animation: slideDown 0.3s ease;
+}
+
+@keyframes slideDown {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.rastreio-section h2 {
+  font-size: 18px;
+  font-weight: 600;
+  margin-bottom: 20px;
+  color: var(--cor-texto);
+}
+
+.rastreio-input-group {
+  margin-bottom: 16px;
+}
+
+.rastreio-input-group label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--cor-texto-muted);
+  margin-bottom: 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.rastreio-input-wrapper {
+  display: flex;
+  gap: 12px;
+}
+
+.rastreio-input-wrapper input {
+  flex: 1;
+  padding: 14px 16px;
+  font-size: 16px;
+  background: var(--cor-fundo);
+  border: 2px solid var(--cor-borda);
+  border-radius: var(--raio-pequeno);
+  color: var(--cor-texto);
+  transition: var(--transicao);
+  text-transform: uppercase;
+}
+
+.rastreio-input-wrapper input:focus {
+  outline: none;
+  border-color: var(--cor-destaque);
+  box-shadow: 0 0 0 3px rgba(233, 69, 96, 0.2);
+}
+
+.rastreio-input-wrapper input::placeholder {
+  color: var(--cor-texto-muted);
+}
+
+.btn-rastrear {
+  padding: 14px 24px;
+  font-size: 16px;
+  font-weight: 600;
+  color: #fff;
+  background: linear-gradient(135deg, var(--cor-destaque) 0%, #c0392b 100%);
+  border: none;
+  border-radius: var(--raio-pequeno);
+  cursor: pointer;
+  transition: var(--transicao);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+}
+
+.btn-rastrear:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(233, 69, 96, 0.4);
+}
+
+.btn-rastrear:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.erro-rastreio {
+  margin-top: 12px;
+  padding: 12px 16px;
+  background: rgba(231, 76, 60, 0.15);
+  border: 1px solid var(--cor-erro);
+  border-radius: var(--raio-pequeno);
+  color: var(--cor-erro);
+  font-size: 14px;
+  text-align: center;
+}
+
+.rastreio-timeline {
+  position: relative;
+  padding-left: 24px;
+}
+
+.rastreio-timeline::before {
+  content: '';
+  position: absolute;
+  left: 11px;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--cor-borda);
+}
+
+.rastreio-event {
+  position: relative;
+  display: flex;
+  gap: 16px;
+  padding-bottom: 24px;
+}
+
+.rastreio-event:last-child {
+  padding-bottom: 0;
+}
+
+.rastreio-event-marker {
+  position: absolute;
+  left: -24px;
+  top: 2px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--cor-fundo);
+  border: 3px solid var(--cor-destaque);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  color: var(--cor-destaque);
+  z-index: 1;
+  flex-shrink: 0;
+}
+
+.rastreio-event.ultimo .rastreio-event-marker {
+  background: var(--cor-sucesso);
+  border-color: var(--cor-sucesso);
+  color: var(--cor-sucesso);
+}
+
+.rastreio-event-content {
+  flex: 1;
+  padding-top: 2px;
+}
+
+.rastreio-event-status {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--cor-texto);
+  margin-bottom: 4px;
+}
+
+.rastreio-event-local {
+  font-size: 13px;
+  color: var(--cor-texto-muted);
+  margin-bottom: 2px;
+}
+
+.rastreio-event-datetime {
+  font-size: 12px;
+  color: var(--cor-texto-muted);
+}
+
 .footer {
   margin-top: 32px;
   padding: 20px;
@@ -356,5 +553,13 @@ body {
 
   .cep-section {
     padding: 20px 16px;
+  }
+
+  .rastreio-input-wrapper {
+    flex-direction: column;
+  }
+
+  .btn-rastrear {
+    width: 100%;
   }
 }
